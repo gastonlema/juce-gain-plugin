@@ -1,11 +1,8 @@
 # ------------------------------------------------------------------------------
-# GainPlugin: el mismo proyecto que GainPlugin.jucer, descrito con CMake.
+# GainPlugin: efecto VST3 con JUCE, probado en Linux con Ardour.
 #
-#   cmake -B build                          (busca JUCE al lado del repo: ../JUCE)
-#   cmake -B build -DJUCE_PATH=/ruta/a/JUCE (o indicá dónde está)
+#   cmake -B build -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build
-#
-# Si no encuentra JUCE, lo descarga de GitHub (hace falta internet la 1ra vez).
 # ------------------------------------------------------------------------------
 cmake_minimum_required (VERSION 3.22)
 project (GainPlugin VERSION 1.0.0)
@@ -15,8 +12,9 @@ set (CMAKE_CXX_STANDARD 17)
 set_property (GLOBAL PROPERTY USE_FOLDERS YES)
 option (JUCE_ENABLE_MODULE_SOURCE_GROUPS "Mostrar los módulos de JUCE en el IDE" ON)
 
-# --- 1. Encontrar JUCE (PAS-1/<módulo>/ejemplos/<ejemplo> → ../../../../JUCE) ---
-set (JUCE_PATH "${CMAKE_CURRENT_LIST_DIR}/../../../../JUCE" CACHE PATH "Carpeta de JUCE")
+# JUCE: por defecto lo busca en ../JUCE; si no está, lo descarga de GitHub.
+# Otra ruta: cmake -B build -DJUCE_PATH=/ruta/a/JUCE
+set (JUCE_PATH "${CMAKE_CURRENT_LIST_DIR}/../JUCE" CACHE PATH "Carpeta de JUCE")
 
 if (EXISTS "${JUCE_PATH}/CMakeLists.txt")
     add_subdirectory ("${JUCE_PATH}" JUCE)
@@ -29,11 +27,7 @@ else()
     FetchContent_MakeAvailable (JUCE)
 endif()
 
-# --- 2. Declarar el plugin -----------------------------------------------------
-# En vez de juce_add_gui_app (las apps), juce_add_plugin.
-#
-# FORMATS: VST3 (casi todos los DAW), AU (Logic, GarageBand; solo en Mac) y Standalone
-# (el plugin como app, para probarlo sin DAW). En Windows y Linux, AU se ignora.
+# Formatos: VST3 y Standalone (AU solo en macOS)
 if (APPLE)
     set (GAIN_FORMATS VST3 AU Standalone)
 else()
@@ -44,27 +38,23 @@ juce_add_plugin (GainPlugin
     PRODUCT_NAME "GainPlugin"
     COMPANY_NAME "PAS1"
     BUNDLE_ID    "ar.edu.una.pas1.GainPlugin"
-    DESCRIPTION  "Gain (ejemplo PAS 1)"
+    DESCRIPTION  "Gain"
 
-    # Códigos de 4 letras que identifican al fabricante y al plugin (el host los usa para
-    # reconocerlo, por ejemplo al abrir un proyecto). Ver el README.
-    #   fabricante: al menos una mayúscula  |  plugin: exactamente una mayúscula
+    # Códigos de 4 letras que identifican fabricante y plugin
     PLUGIN_MANUFACTURER_CODE Pas1
     PLUGIN_CODE              Gain
 
-    IS_SYNTH          FALSE    # es un efecto: recibe audio
+    IS_SYNTH          FALSE
     NEEDS_MIDI_INPUT  FALSE
     NEEDS_MIDI_OUTPUT FALSE
 
-    # TRUE: después de compilar, copia el plugin a la carpeta de plugins del sistema
-    # (ver el README; en Windows hace falta abrir Visual Studio como administrador).
-    COPY_PLUGIN_AFTER_BUILD FALSE
+    # Copia el .vst3 a ~/.vst3 al compilar (carpeta que escanean Ardour y otros DAW)
+    COPY_PLUGIN_AFTER_BUILD TRUE
 
     FORMATS ${GAIN_FORMATS})
 
 juce_generate_juce_header (GainPlugin)
 
-# --- 3. Archivos fuente (los mismos que usa el .jucer) ------------------------
 set (SOURCES
     Source/PluginProcessor.h
     Source/PluginProcessor.cpp
@@ -79,7 +69,6 @@ target_compile_definitions (GainPlugin PUBLIC
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
 
-# --- 4. Módulos de JUCE -------------------------------------------------------
 target_link_libraries (GainPlugin
     PRIVATE
         juce::juce_audio_utils
