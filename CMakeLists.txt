@@ -48,7 +48,8 @@ juce_add_plugin (GainPlugin
     NEEDS_MIDI_INPUT  FALSE
     NEEDS_MIDI_OUTPUT FALSE
 
-    # Copia el .vst3 a ~/.vst3 al compilar (carpeta que escanean Ardour y otros DAW)
+    # TRUE = al compilar, CMake instala el .vst3 automáticamente en ~/.vst3
+    # (carpeta que escanean Ardour y otros DAW). No hay que copiar nada a mano.
     COPY_PLUGIN_AFTER_BUILD TRUE
 
     FORMATS ${GAIN_FORMATS})

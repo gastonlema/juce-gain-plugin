@@ -14,7 +14,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-Si no encuentra JUCE, lo descarga de GitHub. Al terminar, copia el plugin a `~/.vst3/`.
+Si no encuentra JUCE, lo descarga de GitHub. Al compilar, CMake instala el plugin automáticamente en `~/.vst3/` (gracias a `COPY_PLUGIN_AFTER_BUILD TRUE`): no hay que copiar nada a mano.
 
 ## Usarlo en Ardour
 
